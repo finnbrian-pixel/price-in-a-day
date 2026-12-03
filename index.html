@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Price in a Day · concept by Brian Finn</title>
+<meta name="description" content="Concept prototype: concept budgets for cold storage, food distribution centers and food plants, priced from real public projects.">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Price in a Day">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE a working app on a phone: answer first, evidence one tap away, no marketing between the user and the number
+   IDEA an app shell around the estimator: price, projects, proof, about; the keynote story lives in About and the launch screen
+   PICTURE the icon is the method in miniature: real projects light up and point at the price band
+   COLOUR black app, white type, safety orange only on the price band, the primary button and the active tab
+   TYPE Inter Tight 700 for titles and figures, Inter 400/500/600 for text
+   LAYOUT phone: app bar on top, tab bar at the bottom, one column, estimate first; desktop: tabs in the app bar, program left and estimate right */
+.stage,.device,.scroller{display:contents}
+.pitch{display:none}
+:root{color-scheme:dark;--bg:#000;--ink:#f5f5f7;--mute:#a1a1a6;--dim:#86868b;--card:#1c1c1e;--card2:#121214;--line:#2c2c2e;--line2:#3a3a3c;--acc:#ff6a1a;--bar:56px;--tab:62px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul,ol,figure{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--ink);text-underline-offset:2px;text-decoration-color:var(--dim)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.d{font-family:'Inter Tight',Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.03em;line-height:1.05;text-wrap:balance}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:calc(var(--bar) + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));background:#000;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{border-radius:8px;display:block}
+.brand b{display:block;font-family:'Inter Tight',Inter,sans-serif;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.brand span{display:block;font-size:12px;color:var(--dim);line-height:1.2}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left));background:rgba(10,10,11,.92);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-top:1px solid var(--line)}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:var(--tab);color:var(--dim);text-decoration:none;font-size:11px;font-weight:500}
+.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{color:var(--acc)}
+main{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(var(--tab) + env(safe-area-inset-bottom) + 28px) max(16px,env(safe-area-inset-left))}
+.screen{display:grid;gap:16px}
+.card{background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card h3{font-size:17px;font-weight:600;line-height:1.3}
+.k{font-size:13px;font-weight:600;color:var(--acc);letter-spacing:.01em;margin-bottom:6px}
+.sub{font-size:14px;color:var(--mute)}
+.shead{padding:6px 2px 0}
+.shead h2{font-size:clamp(30px,6vw,40px)}
+.shead .sub{margin-top:6px}
+.pgrid{display:grid;gap:16px}
+.result .sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.sum{font-size:14px;font-weight:500;color:var(--ink)}
+.edit{flex:none;border:0;background:none;color:var(--acc);font-weight:600;font-size:14px;padding:6px 0;cursor:pointer;white-space:nowrap}
+.lab{font-size:13px;color:var(--dim);margin-top:12px}
+.bigrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:2px}
+.big{font-size:clamp(52px,14vw,84px);line-height:1;font-variant-numeric:tabular-nums}
+.psf{flex:none;font-size:18px;font-weight:500;color:var(--mute);white-space:nowrap}
+.strip{position:relative;height:70px;margin-top:8px}
+.strip .base{position:absolute;left:0;right:0;top:28px;height:2px;background:var(--line2)}
+.strip .rng{position:absolute;top:19px;height:20px;background:var(--acc);border-radius:10px}
+.strip .pt{position:absolute;top:22px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--ink);border:2px solid #000}
+.strip .mid{position:absolute;top:9px;width:3px;height:40px;margin-left:-1.5px;background:var(--ink);border-radius:2px}
+.strip .lo,.strip .hi{position:absolute;top:48px;font-size:12px;color:var(--mute);white-space:nowrap}
+.strip .lo{transform:translateX(-100%);padding-right:6px}
+.strip .hi{padding-left:6px}
+.strip .lo.in{transform:none;padding:0}
+.strip .hi.in{transform:translateX(-100%);padding:0}
+.meta{font-size:13px;color:var(--dim)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:14px}
+.kpis div{background:var(--card2);padding:12px}
+.kpis .v{font-family:'Inter Tight',Inter,sans-serif;font-size:19px;font-weight:600;line-height:1.2}
+.kpis .s{font-size:12px;color:var(--mute);margin-top:3px;line-height:1.35}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px}
+details.steps{flex:1 1 220px;font-size:14px}
+details.steps summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;color:var(--mute)}
+.steps ol{margin:4px 0 6px;padding-left:20px;display:grid;gap:3px;color:var(--mute)}
+.ghost{flex:none;border:1px solid var(--line2);background:transparent;border-radius:999px;min-height:44px;padding:0 18px;font-weight:600;cursor:pointer;white-space:nowrap}
+#shareMsg{font-size:13px;color:var(--mute)}
+#shareTa{width:100%;min-height:150px;margin-top:10px;font-size:13px;background:#000;border:1px solid var(--line2);border-radius:10px;padding:10px}
+.prog{display:grid;gap:14px;scroll-margin-top:calc(var(--bar) + env(safe-area-inset-top) + 12px)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line2);background:transparent;border-radius:999px;padding:0 14px;min-height:40px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink)}
+.f{display:grid;gap:6px}
+.f label,.f .lb{font-size:13px;font-weight:500;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.f select{font-size:16px;min-height:46px;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;background:#000;width:100%}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#000;border:1px solid var(--line2);border-radius:999px;padding:3px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{border:0;background:transparent;min-height:40px;border-radius:999px;cursor:pointer;font-size:14px;color:var(--mute);padding:0 4px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#000;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:36px;margin:0}
+.val{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.sect{font-size:20px;font-weight:600;margin-top:8px;padding:0 2px}
+.list{display:grid;gap:10px}
+.pc{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:3px}
+.pc1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pn{font-weight:600;font-size:15px;line-height:1.3}
+.pw{flex:none;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pm{font-size:13px;color:var(--mute);line-height:1.45}
+.pm b{color:var(--ink);font-weight:600}
+.pl{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
+.pl a{font-size:13px;line-height:1.5}
+.wbar{height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.wbar i{display:block;height:100%;background:var(--ink);border-radius:2px}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;line-height:1;padding:3px 6px;border:1px solid var(--ink);border-radius:999px;margin-left:6px;vertical-align:2px}
+.tools{display:grid;gap:10px;position:sticky;top:calc(var(--bar) + env(safe-area-inset-top));z-index:5;background:var(--bg);padding:8px 0}
+input[type=search]{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);padding:0 14px;font-size:16px}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.sn{font-size:clamp(34px,9vw,52px)}
+.sl{font-size:13px;color:var(--mute);margin-top:4px;line-height:1.35}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th{text-align:left;font-weight:500;color:var(--dim);border-bottom:1px solid var(--line2);padding:8px 6px;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:top}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note2{font-size:14px;color:var(--mute);margin-top:12px}
+.about .ahero{text-align:center;padding:18px 0 6px}
+.about .ahero img{border-radius:22px}
+.about .ahero h2{font-size:clamp(40px,10vw,64px);margin-top:14px}
+.lead{font-size:18px;color:var(--mute);margin-top:8px;text-wrap:balance}
+.d2{font-family:'Inter Tight',Inter,sans-serif;font-weight:700;letter-spacing:-.02em;font-size:24px;line-height:1.15;text-wrap:balance}
+.plain{list-style:none;padding:0;margin-top:12px;display:grid;gap:0;border-top:1px solid var(--line)}
+.plain li{padding:12px 0;border-bottom:1px solid var(--line);font-size:16px;font-weight:500}
+.loop{list-style:none;padding:0;margin-top:12px;display:grid;gap:8px}
+.loop li{background:var(--card);border-radius:12px;padding:12px 14px}
+.loop b{display:block;font-weight:600}
+.loop span{display:block;font-size:14px;color:var(--mute)}
+.kick{font-size:24px;margin-top:18px}
+.cols{display:grid;gap:4px}
+.cols section{padding:12px 0;border-top:1px solid var(--line)}
+.cols h4{margin:0 0 4px;font-size:15px;font-weight:600}
+.cols p,.cols li{font-size:14px;color:var(--mute)}
+.cols ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.fine{font-size:12.5px;color:var(--dim);display:grid;gap:8px;padding:6px 2px}
+.fine a{color:var(--mute)}
+.splash{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px max(24px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));animation:fadein .5s ease both}
+.splash img{border-radius:24px}
+.splash h1{font-size:clamp(48px,13vw,96px);margin-top:22px}
+.splash .lead{max-width:22em}
+.go{margin-top:28px;min-height:52px;min-width:200px;border:0;border-radius:999px;background:var(--acc);color:#000;font-weight:700;font-size:17px;cursor:pointer}
+.splash .fine{margin-top:18px;max-width:30em;text-align:center}
+.splash.out{animation:fadeout .35s ease both}
+@keyframes fadein{from{opacity:0}}
+@keyframes fadeout{to{opacity:0;visibility:hidden}}
+@media(min-width:900px){
+body{background:radial-gradient(1100px 760px at 72% 18%,#18181b 0%,#000 62%) fixed}
+.stage{display:flex;align-items:center;justify-content:center;gap:72px;min-height:100vh;min-height:100dvh;padding:24px 40px}
+.device{display:block;position:relative;flex:none;width:402px;height:min(874px,calc(100vh - 48px));height:min(874px,calc(100dvh - 48px));border-radius:60px;background:#000;border:11px solid #1a1a1c;box-shadow:0 0 0 1px #3a3a3c,0 40px 120px rgba(0,0,0,.65);overflow:hidden;transform:translateZ(0)}
+.scroller{display:block;height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.bar{padding-top:12px;min-height:calc(var(--bar) + 12px)}
+.tabs{padding-bottom:10px}
+.splash h2{font-size:52px}
+.pitch .picon{border-radius:20px;display:block;margin-bottom:22px}
+.pitch h1{font-size:72px;margin-top:6px}
+.pitch .lead{font-size:21px;max-width:20em}
+.facts{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px;border-top:1px solid var(--line);padding-top:18px}
+.facts li{font-size:16px;color:var(--ink);padding-left:22px;position:relative}
+.facts li::before{content:'';position:absolute;left:0;top:.55em;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.qr{display:flex;align-items:center;gap:16px;margin-top:26px}
+.qrimg{flex:none;width:112px;height:112px;background:#fff;border-radius:14px;padding:8px}
+.qrimg svg{display:block;width:100%;height:100%}
+.qr p{font-size:14px;color:var(--mute);max-width:16em}
+.fine2{font-size:13px;color:var(--dim);margin-top:26px;line-height:1.6}
+}
+@media(min-width:1120px){.pitch{display:block;flex:0 1 460px}}
+@media (max-width:560px),(min-width:900px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--dim)}.kpis{grid-template-columns:minmax(0,1fr)}.kpis div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.kpis .s{text-align:right}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+<aside class="pitch" aria-label="About this app">
+<img class="picon" src="icon-512.png" alt="" width="76" height="76">
+<p class="k">A concept app for ARCO/Murray</p>
+<h1 class="d">Price in a Day.</h1>
+<p class="lead">Every job ARCO has built, pricing the next one.</p>
+<ul class="facts">
+<li id="fN"></li>
+<li>Every number links to its public source</li>
+<li id="fT"></li>
+</ul>
+<div class="qr" id="qrBox" hidden><div class="qrimg" id="qr"></div><p>Scan to open it on your phone, then add it to your home screen.</p></div>
+<p class="fine2">Built by Brian Finn · finn.brian@gmail.com<br>Concept prototype on public data. Not an ARCO product.</p>
+</aside>
+<div class="device" id="device">
+<div class="splash" id="splash" role="dialog" aria-modal="true" aria-labelledby="spT" hidden>
+<img src="icon-512.png" alt="" width="96" height="96">
+<h2 class="d" id="spT">Price in a Day.</h2>
+<p class="lead">Every job ARCO has built, pricing the next one.</p>
+<button type="button" class="go" id="spGo">Start</button>
+<p class="fine">Concept prototype by Brian Finn, running on real public project data. Not an ARCO product.</p>
+</div>
+<div class="scroller" id="scroller">
+<header class="bar">
+<div class="brand"><img src="icon-192.png" alt="" width="32" height="32"><div><b>Price in a Day</b><span>Concept for ARCO · Brian Finn</span></div></div>
+</header>
+<main>
+<section class="screen" id="s-price" aria-labelledby="hPrice">
+<h2 class="sr" id="hPrice">Price a program</h2>
+<div class="pgrid">
+<div class="card result" id="result">
+<div class="sumrow"><p class="sum" id="sum"></p><button type="button" class="edit" id="editBtn">Edit program</button></div>
+<p class="lab">Concept budget · Oct 2026 dollars</p>
+<div class="bigrow"><p class="big d" id="big"></p><p class="psf" id="psf"></p></div>
+<div class="strip" id="strip" role="img" aria-label="Budget band with the matched real projects as dots"></div>
+<p class="meta" id="meta"></p>
+<div class="kpis">
+<div><p class="v" id="kM"></p><p class="s" id="kM2"></p></div>
+<div><p class="v" id="kT"></p><p class="s" id="kT2"></p></div>
+<div><p class="v" id="kS"></p><p class="s" id="kS2"></p></div>
+</div>
+<div class="actions">
+<details class="steps"><summary>How it was priced</summary><ol id="stepsList"></ol></details>
+<button type="button" class="ghost" id="share">Share estimate</button>
+<span id="shareMsg" aria-live="polite"></span>
+</div>
+<textarea id="shareTa" hidden readonly aria-label="Estimate summary"></textarea>
+</div>
+<form class="card prog" id="program" aria-label="Client program">
+<h3>Client program</h3>
+<div class="chips" id="chips" role="group" aria-label="Example programs"></div>
+<div class="f"><span class="lb">Building type</span>
+<div class="seg" role="group" aria-label="Building type"><button type="button" id="tCold" data-v="cold">Cold storage</button><button type="button" id="tDist" data-v="dist">Food DC</button><button type="button" id="tFood" data-v="food">Food plant</button></div></div>
+<div class="f" id="procWrap"><label for="proc">Process</label><select id="proc"><option value="bake">Bakery and snack</option><option value="bev">Beverage</option><option value="dairy">Dairy</option><option value="meat">Meat and poultry</option></select></div>
+<div class="f"><label for="sf">Size <span class="val" id="sfV"></span></label><input type="range" id="sf" min="40000" max="1200000" step="5000"></div>
+<div class="f"><span class="lb">Type of work</span>
+<div class="seg two" role="group" aria-label="Type of work"><button type="button" id="kNew" data-v="New">New building</button><button type="button" id="kExp" data-v="Exp.">Expansion</button></div></div>
+<div class="f"><label for="st">Site</label><select id="st"></select></div>
+<p class="sub">Every change re-prices instantly.</p>
+</form>
+</div>
+<h3 class="sect" id="mH"></h3>
+<p class="sub" id="mSub" style="padding:0 2px"></p>
+<div class="list two" id="match"></div>
+</section>
+
+<section class="screen" id="s-projects" aria-labelledby="hProj" hidden>
+<div class="shead"><h2 class="d" id="hProj">Real projects</h2><p class="sub" id="pSub"></p></div>
+<div class="tools">
+<input type="search" id="q" placeholder="Search company, city or state" aria-label="Search projects" autocomplete="off">
+<div class="chips" id="pf" role="group" aria-label="Filter projects" style="margin:0;padding:0"></div>
+</div>
+<p class="sub" id="pCount" aria-live="polite" style="padding:0 2px"></p>
+<div class="list two" id="plist"></div>
+</section>
+
+<section class="screen" id="s-proof" aria-labelledby="hProof" hidden>
+<div class="shead"><h2 class="d" id="hProof">Proof</h2><p class="sub">How close it gets, tested blind, and where public data stops.</p></div>
+<div class="card">
+<p class="k">Blind test</p>
+<h3>Hide a project, price it from the rest</h3>
+<p class="sub" style="margin-top:6px">Each project is hidden in turn and priced from all the others with the same method. The miss is how far that blind estimate landed from the project’s real cost, both in Oct 2026 dollars. AACE International’s Class 5 range for a screening estimate runs from 30% under to 50% over.</p>
+<div id="test"></div>
+<p class="note2" id="testNote"></p>
+</div>
+<div class="card">
+<p class="k">The gap</p>
+<h3>Public data runs out where ARCO’s begins</h3>
+<div class="stats3">
+<div><p class="sn d">59</p><p class="sl">times ARCO is named in Food Engineering’s 2021 and 2022 plant construction lists</p></div>
+<div><p class="sn d">0</p><p class="sl">of those entries list a cost</p></div>
+<div><p class="sn d">9</p><p class="sl">ARCO jobs priced here from Texas state filings and public announcements</p></div>
+</div>
+<p class="note2">So this app runs on what anyone can look up. ARCO’s own job files are the upgrade nobody else can buy.</p>
+</div>
+<div class="card">
+<p class="k">Texas build times</p>
+<h3>Filed start to finish</h3>
+<p class="sub" style="margin-top:6px">Dates filed with the Texas Department of Licensing and Regulation. They are the plan at registration, not as-built records.</p>
+<div class="list" id="tx" style="margin-top:12px"></div>
+</div>
+</section>
+
+<section class="screen about" id="s-about" aria-labelledby="hAbout" hidden>
+<div class="ahero"><img src="icon-512.png" alt="" width="88" height="88"><h2 class="d" id="hAbout">Price in a Day.</h2><p class="lead">Every job ARCO has built, pricing the next one.</p></div>
+<div class="card">
+<p class="k">The promise</p>
+<h3 class="d2">ARCO already bets its own money on the concept.</h3>
+<ul class="plain">
+<li>No upfront cost to the client while the concept is developed.</li>
+<li>A guaranteed price, set from the design-build concept.</li>
+<li>Financial risk moves to ARCO once the proposal is accepted.</li>
+</ul>
+<p class="note2">So every concept budget is ARCO’s cost and ARCO’s risk. The faster and sharper it is, the more ARCO wins.</p>
+</div>
+<div class="card">
+<p class="k">The insight</p>
+<h3 class="d2">The answers are already inside ARCO.</h3>
+<div class="stats3">
+<div><p class="sn d">7,500+</p><p class="sl">design-build projects completed</p></div>
+<div><p class="sn d">490</p><p class="sl">cold storage projects designed and built</p></div>
+<div><p class="sn d">200</p><p class="sl">food and beverage projects designed and built</p></div>
+</div>
+<p class="note2">Somewhere in each one: what it cost, how long it took, what went wrong, and which subs delivered.</p>
+</div>
+<div class="card">
+<p class="k">What it does</p>
+<h3 class="d2">A concept budget that shows its work.</h3>
+<ul class="plain">
+<li>It remembers. Today: <span class="nAll"></span> real public projects. With ARCO: every job’s final cost, schedule, change orders and subs.</li>
+<li>It shows its work. Every project behind a price links to its public source.</li>
+<li>It says how sure it is. Each building type is blind-tested, and the range comes from those tests.</li>
+</ul>
+</div>
+<div class="card">
+<p class="k">One more thing</p>
+<h3 class="d2">The data feeds itself.</h3>
+<ol class="loop">
+<li><b>Back-office agents</b><span>Pay App Checker, COI Checker and closeout save PM hours on every job.</span></li>
+<li><b>ARCO Memory</b><span>Keeps final costs, durations, change orders and sub results.</span></li>
+<li><b>Price in a Day</b><span>Prices the next pursuit from that memory.</span></li>
+<li><b>Won work</b><span>Feeds every new job back in, so the next price is sharper.</span></li>
+</ol>
+<p class="kick d">Anyone can buy the AI. Nobody else has ARCO’s job history.</p>
+</div>
+<div class="card">
+<p class="k">Method and sources</p>
+<div class="cols" id="meth"></div>
+</div>
+<div class="card" id="installCard">
+<p class="k">Put it on your phone</p>
+<p class="sub">iPhone: open this page in Safari, tap Share, then Add to Home Screen. Android: open it in Chrome, tap the menu, then Install app. It opens full screen, like any other app.</p>
+</div>
+<div class="fine">
+<p>Concept prototype by Brian Finn for ARCO’s Director, Innovation (AI Focused) role. Not an ARCO product and not an ARCO estimate. No ARCO internal data or systems are connected, and nothing you enter leaves this device.</p>
+<p>Project data: <a href="https://www.tdlr.texas.gov/TABS/" target="_blank" rel="noopener noreferrer">Texas Department of Licensing and Regulation project filings</a>; Food Engineering’s <a href="https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021" target="_blank" rel="noopener noreferrer">2021</a> and <a href="https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022" target="_blank" rel="noopener noreferrer">2022</a> food plant construction survey lists; announcements by Dot Foods, Scooter’s Coffee and the Indiana Economic Development Corporation; ARCO project pages on arconational.com. Costs are as each source reports them and can include equipment or other scope the source doesn’t break out.</p>
+<p>Escalation: U.S. Bureau of Labor Statistics producer price indexes for <a href="https://fred.stlouisfed.org/series/PCU236221236221" target="_blank" rel="noopener noreferrer">new warehouse building construction</a> and <a href="https://fred.stlouisfed.org/series/PCU236211236211" target="_blank" rel="noopener noreferrer">new industrial building construction</a>, via FRED; Oct 2026 is the latest month. Estimate classes: AACE International, as summarized in <a href="https://www.alberta.ca/system/files/infra-tr-dt-series-19-estimates.pdf" target="_blank" rel="noopener noreferrer">Alberta Infrastructure’s estimating guide</a>. ARCO project counts and concept-stage promises: arconational.com.</p>
+<p>Brian Finn · finn.brian@gmail.com</p>
+</div>
+</section>
+</main>
+</div>
+<nav class="tabs" aria-label="App sections">
+<a href="#price" data-s="price"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16"/><rect x="6" y="14.5" width="12" height="5" rx="2.5"/><path d="M12 5v14"/><circle cx="7" cy="7" r="1.6"/><circle cx="17" cy="7" r="1.6"/></svg><span>Price</span></a>
+<a href="#projects" data-s="projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg><span>Projects</span></a>
+<a href="#proof" data-s="proof"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8.5 12.2 2.3 2.3 4.7-5"/></svg><span>Proof</span></a>
+<a href="#about" data-s="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><span>About</span></a>
+</nav>
+</div>
+</div>
+<script>/*! QR Code Generator for JavaScript. Copyright (c) 2009 Kazuhiko Arase. URL: http://www.d-project.com/ . Licensed under the MIT license: http://www.opensource.org/licenses/mit-license.php . The word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
+<script>
+{
+const D={"recs":[{"n":"Agile Cold Storage","c":"Cartersville","s":"GA","t":"cold","k":"New","sf":150000,"cost":30000000.0,"pd":"2020-01","dl":"Survey finish date 1/2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":162.6,"p1":250.628,"u":""},{"n":"Agile Cold Storage","c":"Gainesville","s":"GA","t":"cold","k":"New","sf":150000,"cost":30000000.0,"pd":"2020-01","dl":"Survey finish date 1/2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":162.6,"p1":250.628,"u":""},{"n":"Agropur","c":"Little Chute","s":"WI","t":"food","u":"dairy","k":"Exp.","sf":210000,"cost":168000000.0,"pd":"2022-07","dl":"Survey finish date 2023","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Midwest","p0":185.975,"p1":209.8},{"n":"B&M Meats","c":"Wilmington","s":"DE","t":"food","u":"meat","k":"New","sf":80000,"cost":18000000.0,"pd":"2023-07","dl":"Survey finish date 2024","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":191.133,"p1":209.8},{"n":"Big Y","c":"Springfield","s":"MA","t":"dist","k":"Exp.","sf":232000,"cost":35000000.0,"pd":"2020-07","dl":"Survey finish date 7/2021","cv":"F","b":"Dennis Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Northeast","p0":162.0,"p1":250.628,"u":""},{"n":"Blackline Cold Storage","c":"Houston","s":"TX","t":"cold","k":"New","sf":298000,"cost":50000000.0,"pd":"2021-01","dl":"Survey finish date 1/2022","cv":"F","b":"Tippmann Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":162.3,"p1":250.628,"u":""},{"n":"Darigold","c":"Pasco","s":"WA","t":"food","u":"dairy","k":"New","sf":400000,"cost":500000000.0,"pd":"2023-01","dl":"Survey finish date 1/2024","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"West","p0":193.98,"p1":209.8},{"n":"Diageo","c":"Plainfield","s":"IL","t":"food","u":"bev","k":"Exp.","sf":264000,"cost":103000000.0,"pd":"2020-10","dl":"Survey finish date 10/2021","cv":"F","b":"Haskell","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Midwest","p0":140.1,"p1":209.8},{"n":"Dollar General","c":"Blair","s":"NE","t":"dist","k":"New","sf":865000,"cost":71000000.0,"pd":"2021-06","dl":"Survey finish date 6/2022","cv":"F","b":"The Lamar Johnson Collaborative","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Midwest","p0":168.3,"p1":250.628,"u":""},{"n":"Hudsonville Ice Cream","c":"Holland","s":"MI","t":"cold","k":"Exp.","sf":165000,"cost":35000000.0,"pd":"2020-07","dl":"Survey finish date 7/2021","cv":"F","b":"Tippmann Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Midwest","p0":162.0,"p1":250.628,"u":""},{"n":"Iowa Premium (National Beef)","c":"Tama","s":"IA","t":"food","u":"meat","k":"New","sf":800000,"cost":562000000.0,"pd":"2020-12","dl":"Survey finish date 12/2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Midwest","p0":140.2,"p1":209.8},{"n":"JBS USA","c":"Worthington","s":"MN","t":"cold","k":"Exp.","sf":185000,"cost":30000000.0,"pd":"2020-06","dl":"Survey finish date 6/2021","cv":"F","b":"Tippmann Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Midwest","p0":161.6,"p1":250.628,"u":""},{"n":"Keurig Dr Pepper","c":"Allentown","s":"PA","t":"food","u":"bev","k":"New","sf":811000,"cost":220000000.0,"pd":"2020-01","dl":"Survey finish date 1/2021","cv":"F","b":"Dennis Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Northeast","p0":138.1,"p1":209.8},{"n":"Kraft Heinz","c":"Lathrop","s":"CA","t":"dist","k":"New","sf":637000,"cost":47000000.0,"pd":"2020-11","dl":"Survey finish date 11/2021","cv":"F","b":"Ware Malcomb","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"West","p0":162.0,"p1":250.628,"u":""},{"n":"Lidl","c":"Covington","s":"GA","t":"dist","k":"New","sf":850000,"cost":100000000.0,"pd":"2021-06","dl":"Survey finish date 6/2022","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":168.3,"p1":250.628,"u":""},{"n":"Lineage Logistics","c":"New Orleans","s":"LA","t":"cold","k":"Exp.","sf":150000,"cost":40000000.0,"pd":"2021-02","dl":"Survey finish date 2/2022","cv":"F","b":"Tippmann Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":161.9,"p1":250.628,"u":""},{"n":"Lineage Logistics","c":"Stevens Point","s":"WI","t":"cold","k":"Exp.","sf":291000,"cost":55000000.0,"pd":"2020-04","dl":"Survey finish date 4/2021","cv":"F","b":"Tippmann Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Midwest","p0":162.8,"p1":250.628,"u":""},{"n":"Mom's Meals","c":"Oklahoma City","s":"OK","t":"food","u":"meat","k":"New","sf":179000,"cost":50000000.0,"pd":"2021-03","dl":"Survey finish date 3/2022","cv":"F","b":"Tippmann Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":140.7,"p1":209.8},{"n":"Mondelēz International","c":"Richmond","s":"VA","t":"food","u":"bake","k":"Exp.","sf":68000,"cost":123000000.0,"pd":"2020-11","dl":"Survey finish date 11/2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":139.8,"p1":209.8},{"n":"McCormick","c":"Baltimore","s":"MD","t":"dist","k":"New","sf":1800000,"cost":200000000.0,"pd":"2021-06","dl":"Survey finish date 6/2022","cv":"F","b":"Ware Malcomb, CMTA Engineering","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":168.3,"p1":250.628,"u":""},{"n":"NewCold","c":"Lebanon","s":"IN","t":"cold","k":"New","sf":380000,"cost":150000000.0,"pd":"2021-07","dl":"Survey finish date 2022","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Midwest","p0":172.841,"p1":250.628,"u":""},{"n":"Ozarks Coca-Cola/Dr Pepper Bottling","c":"Springfield","s":"MO","t":"dist","k":"New","sf":430000,"cost":40000000.0,"pd":"2020-05","dl":"Survey finish date 5/2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Midwest","p0":161.8,"p1":250.628,"u":""},{"n":"Peak Foods","c":"Troy","s":"OH","t":"cold","k":"Exp.","sf":80000,"cost":12000000.0,"pd":"2021-07","dl":"Survey finish date 7/2022","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Midwest","p0":172.841,"p1":250.628,"u":""},{"n":"Performance Food Group","c":"Hanover County","s":"VA","t":"dist","k":"New","sf":325000,"cost":80000000.0,"pd":"2020-11","dl":"Survey finish date 11/2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":162.0,"p1":250.628,"u":""},{"n":"RealtyLink","c":"Wilmington","s":"NC","t":"cold","k":"New","sf":300000,"cost":40000000.0,"pd":"2020-10","dl":"Survey finish date 10/2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":161.3,"p1":250.628,"u":""},{"n":"Republic National Distributing","c":"Louisville","s":"KY","t":"dist","k":"New","sf":289000,"cost":50000000.0,"pd":"2020-12","dl":"Survey finish date 12/2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":161.9,"p1":250.628,"u":""},{"n":"Request Foods","c":"Holland","s":"MI","t":"cold","k":"Exp.","sf":157000,"cost":43000000.0,"pd":"2020-10","dl":"Survey finish date 10/2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Midwest","p0":161.3,"p1":250.628,"u":""},{"n":"Rovagnati","c":"Vineland","s":"NJ","t":"food","u":"meat","k":"New","sf":65000,"cost":20000000.0,"pd":"2020-06","dl":"Survey finish date 6/2021","cv":"F","b":"CMC Design-Build","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Northeast","p0":139.3,"p1":209.8},{"n":"Sheetz","c":"Burlington","s":"NC","t":"cold","k":"Exp.","sf":50000,"cost":10000000.0,"pd":"2021-08","dl":"Survey finish date 8/2022","cv":"F","b":"Dennis Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":173.017,"p1":250.628,"u":""},{"n":"Sprouts Farmers Market","c":"Orlando","s":"FL","t":"dist","k":"New","sf":135000,"cost":9000000.0,"pd":"2020-08","dl":"Survey finish date 8/2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":161.5,"p1":250.628,"u":""},{"n":"Swift Prepared Foods (Ph. 1)","c":"Columbia","s":"MO","t":"food","u":"meat","k":"New","sf":275000,"cost":150000000.0,"pd":"2021-07","dl":"Survey finish date 2022","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Midwest","p0":145.561,"p1":209.8},{"n":"Swift Prepared Foods (Ph. 2)","c":"Columbia","s":"MO","t":"food","u":"meat","k":"Exp.","sf":50000,"cost":35000000.0,"pd":"2024-01","dl":"Survey finish date 1/2025","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Midwest","p0":193.074,"p1":209.8},{"n":"Tyson Foods","c":"Seguin","s":"TX","t":"food","u":"meat","k":"Exp.","sf":40000,"cost":58000000.0,"pd":"2020-11","dl":"Survey finish date 11/2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":139.8,"p1":209.8},{"n":"Tyson Foods","c":"Danville","s":"VA","t":"food","u":"meat","k":"New","sf":325000,"cost":300000000.0,"pd":"2022-04","dl":"Survey finish date 4/2023","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":173.308,"p1":209.8},{"n":"Ben E. Keith Foods","c":"New Brockton","s":"AL","t":"dist","k":"New","sf":425000,"cost":100000000.0,"pd":"2021-01","dl":"Survey finish date 1/2022","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"South","p0":162.3,"p1":250.628,"u":""},{"n":"Heartland Produce","c":"Kenosha","s":"WI","t":"dist","k":"New","sf":205000,"cost":29000000.0,"pd":"2020-10","dl":"Survey finish date 10/2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2022","arco":false,"reg":"Midwest","p0":161.3,"p1":250.628,"u":""},{"n":"Associated Grocers","c":"Goodlettsville","s":"TN","t":"cold","k":"Exp.","sf":40000,"cost":15000000.0,"pd":"2019-11","dl":"Survey finish date 11/2020","cv":"F","b":"The Lamar Johnson Collaborative","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":162.1,"p1":250.628,"u":""},{"n":"Aurora Packing Company","c":"Aurora","s":"IL","t":"food","u":"meat","k":"New","sf":241000,"cost":115000000.0,"pd":"2022-11","dl":"Survey finish date 11/2023","cv":"F","b":"ESI Design Services","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":191.604,"p1":209.8},{"n":"AWG","c":"Kenosha","s":"WI","t":"cold","k":"Exp.","sf":43000,"cost":7000000.0,"pd":"2019-06","dl":"Survey finish date 6/2020","cv":"F","b":"Tippmann Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":159.7,"p1":250.628,"u":""},{"n":"Bang Energy","c":"Lithia Springs","s":"GA","t":"food","u":"bev","k":"New","sf":644000,"cost":145000000.0,"pd":"2020-07","dl":"Survey finish date 2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":140.4,"p1":209.8},{"n":"Bell & Evans","c":"Fredericksburg","s":"PA","t":"food","u":"meat","k":"New","sf":412000,"cost":330000000.0,"pd":"2020-07","dl":"Survey finish date 2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Northeast","p0":140.4,"p1":209.8},{"n":"Cérélia","c":"Whitehall","s":"OH","t":"food","u":"bake","k":"New","sf":150000,"cost":29000000.0,"pd":"2020-07","dl":"Survey finish date 2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":140.4,"p1":209.8},{"n":"Chewy","c":"Archbald","s":"PA","t":"dist","k":"New","sf":800000,"cost":50000000.0,"pd":"2019-12","dl":"Survey finish date 12/2020","cv":"F","b":"Studio North","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Northeast","p0":162.1,"p1":250.628,"u":""},{"n":"Clemens Food Group","c":"Hatfield","s":"PA","t":"food","u":"meat","k":"New","sf":308000,"cost":145000000.0,"pd":"2021-06","dl":"Survey finish date 6/2022","cv":"F","b":"Gray","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Northeast","p0":142.1,"p1":209.8},{"n":"Coca-Cola Bottling United","c":"Union City","s":"GA","t":"dist","k":"New","sf":456000,"cost":86000000.0,"pd":"2019-01","dl":"Survey finish date 1/2020","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":155.7,"p1":250.628,"u":""},{"n":"Coca-Cola Consolidated","c":"West Memphis","s":"AR","t":"food","u":"bev","k":"Exp.","sf":200000,"cost":33000000.0,"pd":"2019-07","dl":"Survey finish date 2020","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":136.2,"p1":209.8},{"n":"Coca-Cola Company","c":"Houston","s":"TX","t":"food","u":"bev","k":"New","sf":980000,"cost":110000000.0,"pd":"2019-06","dl":"Survey finish date 6/2020","cv":"F","b":"Haskell","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":135.4,"p1":209.8},{"n":"CoffeeTech Industries","c":"Seguin","s":"TX","t":"food","u":"bev","k":"New","sf":112000,"cost":56000000.0,"pd":"2019-09","dl":"Survey finish date 9/2020","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":136.3,"p1":209.8},{"n":"Common Collabs","c":"Knox","s":"IN","t":"food","u":"bev","k":"New","sf":60000,"cost":22000000.0,"pd":"2020-04","dl":"Survey finish date 4/2021","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":139.4,"p1":209.8},{"n":"Dot's Pretzels","c":"Edgerton","s":"KS","t":"food","u":"bake","k":"New","sf":186000,"cost":15000000.0,"pd":"2019-07","dl":"Survey finish date 7/2020","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":136.2,"p1":209.8},{"n":"Frito-Lay","c":"Bridgeton","s":"MO","t":"food","u":"bake","k":"Exp.","sf":40000,"cost":8000000.0,"pd":"2019-07","dl":"Survey finish date 2020","cv":"F","b":"Haskell","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":136.2,"p1":209.8},{"n":"Frito-Lay","c":"Topeka","s":"KS","t":"food","u":"bake","k":"Exp.","sf":107000,"cost":23000000.0,"pd":"2019-07","dl":"Survey finish date 2020","cv":"F","b":"Haskell","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":136.2,"p1":209.8},{"n":"Giant","c":"Jessup","s":"MD","t":"cold","k":"Exp.","sf":95000,"cost":15000000.0,"pd":"2019-07","dl":"Survey finish date 7/2020","cv":"F","b":"Tippmann Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":161.0,"p1":250.628,"u":""},{"n":"Glanbia","c":"St. Johns","s":"MI","t":"food","u":"dairy","k":"New","sf":375000,"cost":555000000.0,"pd":"2018-08","dl":"Survey finish date 8/2019","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":127.7,"p1":209.8},{"n":"Great Lakes Cheese","c":"Hiram","s":"OH","t":"food","u":"dairy","k":"Exp.","sf":320000,"cost":90000000.0,"pd":"2019-11","dl":"Survey finish date 11/2020","cv":"F","b":"Dennis Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":137.3,"p1":209.8},{"n":"Great Lakes Cheese","c":"Wausau","s":"WI","t":"food","u":"dairy","k":"New","sf":180000,"cost":62000000.0,"pd":"2018-05","dl":"Survey finish date 5/2019","cv":"F","b":"Dennis Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":126.7,"p1":209.8},{"n":"Interstate Warehousing","c":"Anderson","s":"IN","t":"cold","k":"New","sf":250000,"cost":40000000.0,"pd":"2018-03","dl":"Survey finish date 3/2019","cv":"F","b":"Tippmann Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":150.2,"p1":250.628,"u":""},{"n":"Interstate Warehousing","c":"Murfreesboro","s":"TN","t":"cold","k":"Exp.","sf":115000,"cost":18000000.0,"pd":"2018-07","dl":"Survey finish date 7/2019","cv":"F","b":"Tippmann Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":152.0,"p1":250.628,"u":""},{"n":"In-N-Out","c":"Colorado Springs","s":"CO","t":"food","u":"meat","k":"New","sf":100000,"cost":47000000.0,"pd":"2019-12","dl":"Survey finish date 12/2020","cv":"F","b":"Haskell","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"West","p0":137.4,"p1":209.8},{"n":"Jet.com","c":"Bronx","s":"NY","t":"cold","k":"New","sf":185000,"cost":20000000.0,"pd":"2018-02","dl":"Survey finish date 2/2019","cv":"F","b":"CMC Design-Build","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Northeast","p0":150.2,"p1":250.628,"u":""},{"n":"KEG 1","c":"Temple","s":"TX","t":"dist","k":"New","sf":108000,"cost":11000000.0,"pd":"2018-12","dl":"Survey finish date 12/2019","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":155.0,"p1":250.628,"u":""},{"n":"Koch Foods","c":"Fairfield","s":"OH","t":"food","u":"meat","k":"Exp.","sf":45000,"cost":15000000.0,"pd":"2018-12","dl":"Survey finish date 12/2019","cv":"F","b":"Tippmann Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":131.5,"p1":209.8},{"n":"Kraft Heinz","c":"Garland","s":"TX","t":"food","u":"meat","k":"Exp.","sf":40000,"cost":17000000.0,"pd":"2018-07","dl":"Survey finish date 7/2019","cv":"F","b":"Dennis Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":127.7,"p1":209.8},{"n":"Lionchase Holdings","c":"Texarkana","s":"TX","t":"cold","k":"New","sf":200000,"cost":20000000.0,"pd":"2018-12","dl":"Survey finish date 12/2019","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":155.0,"p1":250.628,"u":""},{"n":"Newly Weds Foods","c":"Chicago","s":"IL","t":"food","u":"bake","k":"New","sf":40000,"cost":10000000.0,"pd":"2019-12","dl":"Survey finish date 12/2020","cv":"F","b":"Epstein","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":137.4,"p1":209.8},{"n":"Niagara Bottling","c":"Jeffersonville","s":"IN","t":"food","u":"bev","k":"New","sf":469000,"cost":56000000.0,"pd":"2018-07","dl":"Survey finish date 2019","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":127.7,"p1":209.8},{"n":"Niagara Bottling","c":"Kansas City","s":"MO","t":"food","u":"bev","k":"New","sf":420000,"cost":68000000.0,"pd":"2018-09","dl":"Survey finish date 9/2019","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":127.8,"p1":209.8},{"n":"Niagara Bottling","c":"Temple","s":"TX","t":"food","u":"bev","k":"New","sf":450000,"cost":90000000.0,"pd":"2018-04","dl":"Survey finish date 4/2019","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":126.7,"p1":209.8},{"n":"Peer Foods","c":"Edinburgh","s":"IN","t":"cold","k":"New","sf":62000,"cost":14000000.0,"pd":"2019-05","dl":"Survey finish date 5/2020","cv":"F","b":"Tippmann Group","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":159.0,"p1":250.628,"u":""},{"n":"Plumrose USA","c":"Moberly","s":"MO","t":"food","u":"meat","k":"New","sf":125000,"cost":39000000.0,"pd":"2020-03","dl":"Survey finish date 3/2021","cv":"F","b":"The Austin Company","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Midwest","p0":138.0,"p1":209.8},{"n":"Poultry Products Northeast","c":"Londonderry","s":"NH","t":"cold","k":"New","sf":110000,"cost":20000000.0,"pd":"2019-02","dl":"Survey finish date 2/2020","cv":"F","b":"CMC Design-Build","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Northeast","p0":155.5,"p1":250.628,"u":""},{"n":"Readington Farms","c":"Easton","s":"PA","t":"food","u":"dairy","k":"New","sf":350000,"cost":250000000.0,"pd":"2018-04","dl":"Survey finish date 4/2019","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Northeast","p0":126.7,"p1":209.8},{"n":"Savoie's Foods","c":"St. Landry Parish","s":"LA","t":"food","u":"meat","k":"Exp.","sf":41000,"cost":13000000.0,"pd":"2018-12","dl":"Survey finish date 12/2019","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":131.5,"p1":209.8},{"n":"Smithfield Foods","c":"Tar Heel","s":"NC","t":"dist","k":"New","sf":500000,"cost":100000000.0,"pd":"2018-02","dl":"Survey finish date 2/2019","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":150.2,"p1":250.628,"u":""},{"n":"Starbucks","c":"Augusta","s":"GA","t":"food","u":"bev","k":"Exp.","sf":150000,"cost":121000000.0,"pd":"2018-08","dl":"Survey finish date 8/2019","cv":"F","b":"Stellar","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":127.7,"p1":209.8},{"n":"Steuben Foods","c":"Elma","s":"NY","t":"dist","k":"Exp.","sf":92000,"cost":17000000.0,"pd":"2018-05","dl":"Survey finish date 5/2019","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"Northeast","p0":151.2,"p1":250.628,"u":""},{"n":"Tyson Foods","c":"Sherman","s":"TX","t":"food","u":"meat","k":"Exp.","sf":80000,"cost":30000000.0,"pd":"2018-02","dl":"Survey finish date 2/2019","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"South","p0":125.3,"p1":209.8},{"n":"VPX (Bang Energy)","c":"Phoenix","s":"AZ","t":"food","u":"bev","k":"New","sf":397000,"cost":200000000.0,"pd":"2018-10","dl":"Survey finish date 10/2019","cv":"F","src":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":false,"reg":"West","p0":131.2,"p1":209.8},{"n":"Cold Creek Solutions","c":"Denton","s":"TX","t":"cold","k":"New","sf":374560,"cost":42427000,"pd":"2021-08","dl":"Filed start 8/16/2021, finish 8/12/2022","cv":"S","b":"ARCO","src":"https://www.tdlr.texas.gov/TABS/Projects/TABS2021019538","src2":"https://www.arconational.com/texas-cold-storage/","arco":true,"mo":11.9,"scope":"Cold storage distribution facility","reg":"South","p0":173.017,"p1":250.628,"u":""},{"n":"Cold Creek Solutions","c":"San Antonio","s":"TX","t":"cold","k":"New","sf":300500,"cost":39150000,"pd":"2022-01","dl":"Filed start 1/3/2022, finish 12/30/2022","cv":"S","b":"ARCO","src":"https://www.tdlr.texas.gov/TABS/Projects/TABS2022003576","src2":"https://www.arconational.com/?p=32991","arco":true,"mo":11.9,"scope":"Speculative cold storage facility","reg":"South","p0":207.766,"p1":250.628,"u":""},{"n":"RealCold","c":"Lockhart","s":"TX","t":"cold","k":"New","sf":305000,"cost":55000000,"pd":"2024-02","dl":"Filed start 2/1/2024, finish 5/30/2025","cv":"S","b":"ARCO","src":"https://www.tdlr.texas.gov/TABS/Projects/TABS2024008604","src2":"https://www.fooddive.com/press-release/20240130-arco-national-construction-begins-production-of-realcolds-modern-cold-chai-1/","arco":true,"mo":16.0,"scope":"Cold storage facility with office space","reg":"South","p0":233.264,"p1":250.628,"u":""},{"n":"Performance Food Group","c":"Fort Worth","s":"TX","t":"cold","k":"New","sf":343000,"cost":68196203,"pd":"2023-11","dl":"Filed start 11/6/2023, finish 6/2/2025","cv":"S","b":"ARCO","src":"https://www.tdlr.texas.gov/TABS/Projects/TABS2024004778","src2":"https://www.arconational.com/pfg-fort-worth-completion/","arco":true,"mo":18.9,"scope":"New cold storage food distribution facility with office","reg":"South","p0":232.52,"p1":250.628,"u":""},{"n":"Performance Food Group","c":"Houston","s":"TX","t":"cold","k":"New","sf":265327,"cost":52831198,"pd":"2022-04","dl":"Filed start 4/25/2022, finish 8/18/2023","cv":"S","b":"ARCO","src":"https://www.tdlr.texas.gov/TABS/Projects/TABS2022015210","src2":"https://www.arconational.com/?p=37269","arco":true,"mo":15.8,"scope":"Cold storage food distribution facility and warehouse","reg":"South","p0":218.841,"p1":250.628,"u":""},{"n":"Preferred Freezer Services","c":"Pasadena","s":"TX","t":"cold","k":"Exp.","sf":169448,"cost":16000000,"pd":"2019-02","dl":"Filed start 2/1/2019, finish 10/1/2019","cv":"S","src":"https://www.tdlr.texas.gov/TABS/Projects/TABS2019000168","arco":false,"mo":8.0,"scope":"Cold storage facility expansion","reg":"South","p0":155.5,"p1":250.628,"u":""},{"n":"United States Cold Storage (Ph. 1)","c":"Denton","s":"TX","t":"cold","k":"New","sf":223681,"cost":39000050,"pd":"2018-01","dl":"Filed start 1/1/2018, finish 10/1/2018","cv":"S","src":"https://www.tdlr.texas.gov/TABS/Projects/EABPRJB8808769","arco":false,"mo":9.0,"scope":"Refrigerated distribution center","reg":"South","p0":150.1,"p1":250.628,"u":""},{"n":"United States Cold Storage (Ph. 2)","c":"Denton","s":"TX","t":"cold","k":"Exp.","sf":137571,"cost":35000000,"pd":"2025-05","dl":"Filed start 5/12/2025, finish 12/10/2025","cv":"S","src":"https://www.tdlr.texas.gov/TABS/Projects/TABS2025017799","arco":false,"mo":6.9,"scope":"Warehouse addition with docks","reg":"South","p0":233.496,"p1":250.628,"u":""},{"n":"Pak Quality Foods","c":"Fort Worth","s":"TX","t":"cold","k":"New","sf":63000,"cost":9557000,"pd":"2018-04","dl":"Filed start 4/1/2018, finish 5/31/2019","cv":"S","src":"https://www.tdlr.texas.gov/TABS/Projects/EABPRJB8810991","arco":false,"mo":14.0,"scope":"Refrigerated food products distribution facility","reg":"South","p0":151.2,"p1":250.628,"u":""},{"n":"Domino's","c":"Katy","s":"TX","t":"food","u":"bake","k":"New","sf":60000,"cost":15000000,"pd":"2019-11","dl":"Filed start 11/1/2019, finish 9/30/2020","cv":"S","b":"ARCO","src":"https://www.tdlr.texas.gov/TABS/Projects/TABS2020001085","src2":"https://www.arconational.com/dominos-katy-texas/","arco":true,"mo":11.0,"scope":"New concrete tilt building for Domino’s pizza distribution (filing); dough production and distribution (ARCO)","reg":"South","p0":137.3,"p1":209.8},{"n":"Dot Foods","c":"Bear","s":"DE","t":"cold","k":"New","sf":188000,"cost":37000000,"pd":"2018-10","dl":"Cost reported at opening; priced at the groundbreaking month (Oct 17, 2018)","cv":"A","b":"ARCO","src":"https://www.packworld.com/leaders-new/machinery/material-handling/news/21118212/dot-foods-opens-new-distribution-center","src2":"https://www.foodengineeringmag.com/food-plant-construction-survey-list-2021","arco":true,"scope":"Dry, refrigerated and frozen distribution center","reg":"South","p0":153.6,"p1":250.628,"u":""},{"n":"Scooter’s Coffee","c":"Papillion","s":"NE","t":"cold","k":"New","sf":154400,"cost":40000000,"pd":"2026-06","dl":"Cost announced at groundbreaking, June 30, 2026","cv":"A","b":"ARCO","src":"https://www.fastcasual.com/news/scooters-coffee-breaks-ground-on-40m-nebraska-distribution-center/","src2":"https://www.arconational.com/arco-breaks-ground-on-scooters-coffee-cold-storage-distribution-facility-in-papillion-nebraska/","arco":true,"scope":"Cold storage distribution center","reg":"Midwest","p0":239.787,"p1":250.628,"u":""},{"n":"Domino’s","c":"Merrillville","s":"IN","t":"food","u":"bake","k":"New","sf":110000,"cost":50300000,"pd":"2021-05","dl":"Investment to build and equip, announced May 26, 2021","cv":"A","b":"ARCO","src":"https://iedc.in.gov/events/news/details/2021/05/26/domino-s-eyes-northwest-indiana-for-new-supply-chain-center","src2":"https://www.tradeandindustrydev.com/region/indiana/news/domino%E2%80%99s-eyes-nw-indiana-supply-chain-center-140-n-17993","arco":true,"scope":"Pizza dough production and warehouse facility; ARCO/Murray named on the project team","reg":"Midwest","p0":141.8,"p1":209.8}],"k":8};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+const REGN={};
+'CT ME MA NH RI VT NJ NY PA'.split(' ').forEach(s=>REGN[s]='Northeast');
+'IL IN MI OH WI IA KS MN MO NE ND SD'.split(' ').forEach(s=>REGN[s]='Midwest');
+'DE FL GA MD NC SC VA DC WV AL KY MS TN AR LA OK TX'.split(' ').forEach(s=>REGN[s]='South');
+'AZ CO ID MT NV NM UT WY AK CA HI OR WA'.split(' ').forEach(s=>REGN[s]='West');
+const P=D.recs.map((r,i)=>Object.assign({},r,{i,adj:r.cost/r.sf*r.p1/r.p0,psf:r.cost/r.sf,esc:r.p1/r.p0}));
+const K=D.k,N=P.length,TODAY='Oct 2026';
+const TN={cold:'Cold storage',dist:'Food and beverage DC',food:'Food and beverage plant'};
+const TL={cold:'cold storage',dist:'food and beverage DCs',food:'food and beverage plants'};
+const TP={cold:'cold storage projects',dist:'food and beverage distribution centers',food:'food and beverage plants'};
+const PROC={bake:'Bakery and snack',bev:'Beverage',dairy:'Dairy',meat:'Meat and poultry'};
+const KW={'New':'New building','Exp.':'Expansion'};
+const CV={S:'state filing, estimated construction cost',F:'survey-reported project cost',A:'announced investment'};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const md=s=>MON[+s.slice(5,7)-1]+' '+s.slice(0,4);
+const fn=v=>Math.round(v).toLocaleString('en-US');
+const fm=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':'$'+(v/1e6).toFixed(1)+'M';
+const fc=v=>v%1e6===0?'$'+v/1e6+'M':v%1e5===0?'$'+(v/1e6).toFixed(1)+'M':'$'+fn(v);
+const pc=v=>Math.round(v*100)+'%';
+const wq=(vals,q)=>{const s=[...vals].sort((a,b)=>a.v-b.v),tot=s.reduce((a,x)=>a+x.w,0);let c=0;for(const x of s){c+=x.w;if(c>=q*tot-1e-9)return x.v;}return s[s.length-1].v;};
+const quant=(arr,q)=>{const v=[...arr].sort((a,b)=>a-b),h=(v.length-1)*q,lo=Math.floor(h),hi=Math.ceil(h);return v[lo]+(v[hi]-v[lo])*(h-lo);};
+const dist=(T,r)=>{let d=1.5*Math.abs(Math.log(T.sf/r.sf));if(T.t==='food'&&r.u!==T.u)d+=1.2;d+=r.s===T.s?0:(r.reg===REGN[T.s]?.3:.6);if(r.k!==T.k)d+=.2;return d;};
+const match=(T,pool)=>pool.map((r,j)=>({r,j,d:dist(T,r)})).filter(x=>x.r.t===T.t).sort((a,b)=>a.d-b.d||a.j-b.j).slice(0,K).map(x=>Object.assign(x,{w:1/Math.pow(1+x.d,2)}));
+const mid=M=>wq(M.map(x=>({v:x.r.adj,w:x.w})),.5);
+const BT={};
+['cold','dist','food'].forEach(t=>{
+const rows=[];P.forEach((r,i)=>{if(r.t!==t)return;const e=mid(match(r,P.filter((_,j)=>j!==i)));rows.push({ratio:r.adj/e,miss:Math.abs(e/r.adj-1)});});
+const ra=rows.map(x=>x.ratio);
+BT[t]={n:rows.length,med:quant(rows.map(x=>x.miss),.5),w25:rows.filter(x=>x.miss<=.25).length,aace:rows.filter(x=>x.ratio-1>=-.3&&x.ratio-1<=.5).length,q10:quant(ra,.1),q90:quant(ra,.9)};
+});
+const nArco=P.filter(r=>r.arco).length,nType=t=>P.filter(r=>r.t===t).length;
+document.querySelectorAll('.nAll').forEach(e=>{e.textContent=N;});
+const host=u=>u.includes('foodengineeringmag.com')?'Food Engineering '+(u.includes('2021')?'2021':'2022')+' list':u.includes('tdlr.texas.gov')?'Texas filing '+u.split('/').pop():u.includes('arconational.com')?'ARCO project page':u.includes('packworld.com')?'Packaging World':u.includes('fastcasual.com')?'Fast Casual':u.includes('iedc.in.gov')?'Indiana Economic Development Corp.':u.includes('tradeandindustrydev.com')?'Trade & Industry Development':u.includes('fooddive.com')?'Food Dive':u.includes('refrigeratedfrozenfood.com')?'Refrigerated & Frozen Foods':new URL(u).hostname.replace(/^www\./,'');
+const lk=(u,pre)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+(pre?esc(pre):'')+esc(host(u))+'</a>';
+const links=r=>lk(r.src,'')+(r.src2&&r.src2!==r.src?lk(r.src2,'ARCO as builder: '):'');
+const basis=r=>r.cv==='S'?'filed start date':r.cv==='F'?'12 months before the survey finish date ('+r.dl.replace('Survey finish date ','')+(/\//.test(r.dl)?'':', July assumed')+')':r.dl.charAt(0).toLowerCase()+r.dl.slice(1);
+const nm=r=>esc(r.n)+(r.arco?'<span class="tag">ARCO</span>':'');
+const where=r=>esc(r.c)+', '+r.s;
+const work=r=>r.t==='food'?PROC[r.u]+(r.k==='Exp.'?', expansion':''):(r.k==='Exp.'?'Expansion':'New');
+const card=(r,x)=>'<article class="pc"><div class="pc1"><p class="pn">'+nm(r)+'</p>'+(x?'<p class="pw">'+pc(x.wp)+' weight</p>':'<p class="pw">$'+Math.round(r.adj)+'/sf</p>')+'</div><p class="pm">'+where(r)+' · '+esc(x?work(r):TN[r.t]+(r.t==='food'?', '+PROC[r.u].toLowerCase():'')+(r.k==='Exp.'?', expansion':''))+'</p><p class="pm">'+fn(r.sf)+' sf · '+fc(r.cost)+' · '+esc(CV[r.cv])+'</p><p class="pm" title="PPI '+r.p1.toFixed(1)+' ('+TODAY+') ÷ '+r.p0.toFixed(1)+' ('+md(r.pd)+')">Priced '+md(r.pd)+', '+esc(basis(r))+' · <b>$'+Math.round(r.psf)+' × '+r.esc.toFixed(2)+' = $'+Math.round(r.adj)+' per sf</b></p>'+(x?'<div class="wbar" aria-hidden="true"><i style="width:'+(x.wp*100).toFixed(1)+'%"></i></div>':'')+'<p class="pl">'+links(r)+'</p></article>';
+const PRESETS=[
+{label:'Cold storage, 300K sf, Texas',v:{t:'cold',u:'bake',sf:300000,k:'New',s:'TX'}},
+{label:'Cold storage expansion, Ohio',v:{t:'cold',u:'bake',sf:150000,k:'Exp.',s:'OH'}},
+{label:'Food distribution center, Georgia',v:{t:'dist',u:'bake',sf:400000,k:'New',s:'GA'}},
+{label:'Bakery plant, Indiana',v:{t:'food',u:'bake',sf:120000,k:'New',s:'IN'}}];
+const S=Object.assign({},PRESETS[0].v);
+const STEPS=['Read the program','Search '+N+' real public projects: state filings, survey lists and announcements','Pick the '+K+' closest: same building type, nearest size, nearby, same type of work','Escalate each one to '+TODAY+' with the BLS producer price index','Set the price at their weighted median','Set the band from blind tests for this building type','Link every project to its public source','Ready for ARCO estimator review'];
+$('#stepsList').innerHTML=STEPS.map(s=>'<li>'+esc(s)+'</li>').join('');
+function price(I){const M=match(I,P),m=mid(M),tot=m*I.sf,b=BT[I.t],sw=M.reduce((a,x)=>a+x.w,0);M.forEach(x=>{x.wp=x.w/sw;});return {I,M,m,tot,lo:tot*b.q10,hi:tot*b.q90,b};}
+let last=null;
+function render(R){
+last=R;const I=R.I,b=R.b,M=R.M;
+$('#sum').textContent=TN[I.t]+(I.t==='food'?' ('+PROC[I.u].toLowerCase()+')':'')+' · '+fn(I.sf)+' sf · '+KW[I.k]+' · '+ST[I.s];
+$('#big').textContent=fm(R.tot);
+$('#psf').textContent='$'+Math.round(R.m)+' per sf';
+const dots=M.map(x=>x.r.adj*I.sf),L=Math.log,a=L(Math.min(R.lo,...dots)*.92),z=L(Math.max(R.hi,...dots)*1.08),pos=v=>((L(v)-a)/(z-a)*100).toFixed(2)+'%';
+$('#strip').innerHTML='<div class="base"></div><div class="rng" style="left:'+pos(R.lo)+';width:calc('+pos(R.hi)+' - '+pos(R.lo)+')"></div>'+M.map((x,i)=>'<div class="pt" title="'+esc(x.r.n+', '+x.r.c+': '+fm(dots[i])+' at this size')+'" style="left:'+pos(dots[i])+'"></div>').join('')+'<div class="mid" style="left:'+pos(R.tot)+'"></div><span class="lo'+(parseFloat(pos(R.lo))<18?' in':'')+'" style="left:'+pos(R.lo)+'">'+fm(R.lo)+'</span><span class="hi'+(parseFloat(pos(R.hi))>82?' in':'')+'" style="left:'+pos(R.hi)+'">'+fm(R.hi)+'</span>';
+$('#meta').textContent='White line: weighted median of the '+K+' closest real '+TP[I.t]+' (dots), escalated to '+TODAY+'. Orange band: where 8 in 10 blind tests for '+TL[I.t]+' landed.';
+const ar=M.filter(x=>x.r.arco).length;
+$('#kM').textContent=K+' of '+nType(I.t);
+$('#kM2').textContent=ar?ar+' built by ARCO':'closest real projects';
+$('#kT').textContent=pc(b.med);
+$('#kT2').textContent='median miss in blind tests; '+b.aace+' of '+b.n+' inside AACE Class 5';
+const tx=M.filter(x=>x.r.cv==='S').map(x=>x.r.mo).sort((p,q)=>p-q);
+if(tx.length){$('#kS').textContent=Math.round(quant(tx,.5))+' months';$('#kS2').textContent=tx.length>1?'filed build time, '+tx.length+' Texas filings':'filed build time, 1 Texas filing';}
+else{$('#kS').textContent='No filings';$('#kS2').textContent='ARCO’s files would add real durations';}
+$('#mH').textContent='The '+K+' closest real projects'+(ar?', '+ar+' by ARCO':'');
+$('#mSub').textContent='Out of '+nType(I.t)+' '+TP[I.t]+'. Cost per sf is escalated from each price date to '+TODAY+' with the BLS producer price index for new '+(I.t==='food'?'industrial':'warehouse')+' building construction.';
+$('#match').innerHTML=M.map(x=>card(x.r,x)).join('');
+}
+const syncForm=()=>{
+$('#tCold').setAttribute('aria-pressed',S.t==='cold');$('#tDist').setAttribute('aria-pressed',S.t==='dist');$('#tFood').setAttribute('aria-pressed',S.t==='food');
+$('#kNew').setAttribute('aria-pressed',S.k==='New');$('#kExp').setAttribute('aria-pressed',S.k==='Exp.');
+$('#procWrap').hidden=S.t!=='food';$('#proc').value=S.u;
+$('#sf').value=S.sf;$('#sfV').textContent=fn(S.sf)+' sf';$('#st').value=S.s;
+document.querySelectorAll('#chips .chip').forEach((c,i)=>{const v=PRESETS[i].v;c.setAttribute('aria-pressed',v.t===S.t&&v.sf===S.sf&&v.k===S.k&&v.s===S.s&&(S.t!=='food'||v.u===S.u));});
+};
+const update=()=>{syncForm();render(price(S));};
+$('#st').innerHTML=Object.keys(ST).sort((p,q)=>ST[p]<ST[q]?-1:1).map(s=>'<option value="'+s+'">'+esc(ST[s])+'</option>').join('');
+$('#chips').innerHTML=PRESETS.map((p,i)=>'<button type="button" class="chip" data-i="'+i+'">'+esc(p.label)+'</button>').join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;Object.assign(S,PRESETS[+b.dataset.i].v);update();});
+document.querySelectorAll('[aria-label="Building type"] button').forEach(b=>b.addEventListener('click',()=>{S.t=b.dataset.v;update();}));
+document.querySelectorAll('[aria-label="Type of work"] button').forEach(b=>b.addEventListener('click',()=>{S.k=b.dataset.v;update();}));
+$('#sf').addEventListener('input',e=>{S.sf=+e.target.value;update();});
+$('#proc').addEventListener('change',e=>{S.u=e.target.value;update();});
+$('#st').addEventListener('change',e=>{S.s=e.target.value;update();});
+$('#program').addEventListener('submit',e=>e.preventDefault());
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#editBtn').addEventListener('click',()=>{$('#program').scrollIntoView({behavior:reduce()?'auto':'smooth',block:'start'});});
+// Projects
+let pfilt='all';
+const FL=[['all','All ('+N+')'],['arco','ARCO ('+nArco+')'],['cold','Cold storage ('+nType('cold')+')'],['dist','Food DC ('+nType('dist')+')'],['food','Food plant ('+nType('food')+')']];
+$('#pSub').textContent=N+' real U.S. projects with a public cost, '+nArco+' built by ARCO. Newest first; cost per sf in '+TODAY+' dollars.';
+const renderProjects=()=>{
+$('#pf').innerHTML=FL.map(f=>'<button type="button" class="chip" data-f="'+f[0]+'" aria-pressed="'+(f[0]===pfilt)+'">'+esc(f[1])+'</button>').join('');
+const q=$('#q').value.trim().toLowerCase();
+const rows=P.filter(r=>(pfilt==='all'||(pfilt==='arco'?r.arco:r.t===pfilt))&&(!q||(r.n+' '+r.c+' '+r.s+' '+ST[r.s]).toLowerCase().includes(q))).sort((p,q2)=>p.pd<q2.pd?1:p.pd>q2.pd?-1:p.i-q2.i);
+$('#pCount').textContent=rows.length+(rows.length===1?' project':' projects');
+$('#plist').innerHTML=rows.map(r=>card(r,null)).join('')||'<p class="sub">No projects match.</p>';
+};
+$('#pf').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;pfilt=b.dataset.f;renderProjects();});
+$('#q').addEventListener('input',renderProjects);
+// Proof
+$('#test').innerHTML='<table class="stack"><thead><tr><th>Building type</th><th class="n">Projects</th><th class="n">Median miss</th><th class="n">Within ±25%</th><th class="n">Inside Class 5</th><th class="n">8-in-10 band</th></tr></thead><tbody>'+['cold','dist','food'].map(t=>{const b=BT[t];return '<tr><td data-l="Building type">'+TN[t]+'</td><td class="n" data-l="Projects">'+b.n+'</td><td class="n" data-l="Median miss">'+pc(b.med)+'</td><td class="n" data-l="Within ±25%">'+b.w25+' of '+b.n+'</td><td class="n" data-l="Inside Class 5">'+b.aace+' of '+b.n+'</td><td class="n" data-l="8-in-10 band">'+(b.q10<1?'−'+pc(1-b.q10):'+'+pc(b.q10-1))+' to +'+pc(b.q90-1)+'</td></tr>';}).join('')+'</tbody></table>';
+{const ok=['cold','dist','food'].filter(t=>BT[t].aace/BT[t].n>=.75),no=['cold','dist','food'].filter(t=>BT[t].aace/BT[t].n<.75),nm2={cold:'cold storage',dist:'food and beverage DCs',food:'food plants'},cnt=t=>BT[t].aace+' of '+BT[t].n,cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+$('#testNote').textContent='Read it straight: '+(ok.length?'on public data, '+ok.map(t=>nm2[t]+' lands inside the Class 5 range in '+cnt(t)+' tests').join(', and ')+'. ':'')+(no.length?cap(no.map(t=>nm2[t]+' ('+cnt(t)+')').join(' and '))+' don’t yet: reported costs mix in equipment and scope that no source breaks out. ':'')+'ARCO’s own final costs close that gap.';}
+$('#tx').innerHTML=P.filter(r=>r.cv==='S').sort((p,q)=>p.pd<q.pd?-1:1).map(r=>'<article class="pc"><div class="pc1"><p class="pn">'+nm(r)+'</p><p class="pw">'+Math.round(r.mo)+' months</p></div><p class="pm">'+where(r)+' · '+esc(TN[r.t])+(r.k==='Exp.'?', expansion':'')+'</p><p class="pm">'+fn(r.sf)+' sf · filed cost '+fc(r.cost)+' · '+esc(r.dl.replace('Filed start ','').replace(', finish ',' to '))+'</p><p class="pl">'+links(r)+'</p></article>').join('');
+// Method
+{const nS=P.filter(r=>r.cv==='S').length,nF=P.filter(r=>r.cv==='F').length,nA=P.filter(r=>r.cv==='A').length,nSA=P.filter(r=>r.cv==='S'&&r.arco).length,yrs=P.map(r=>+r.pd.slice(0,4));
+const lx=(u,t)=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+t+'</a>';
+$('#meth').innerHTML=[
+['What’s in it','<p>'+N+' real U.S. projects priced between '+Math.min(...yrs)+' and '+Math.max(...yrs)+': '+nType('cold')+' cold storage, '+nType('dist')+' food and beverage distribution centers and '+nType('food')+' food and beverage plants. '+nArco+' were built by ARCO.</p>'],
+['Where each number comes from','<ul><li><b>Texas state filings</b> ('+nS+' projects, '+nSA+' by ARCO): estimated construction cost, square feet, and filed start and finish dates.</li><li><b>Food Engineering’s survey lists</b> for 2021 and 2022 ('+nF+' projects): project cost and size as reported, for projects planned, under way or finished. Costs can be planned figures and can include equipment.</li><li><b>Public announcements</b> ('+nA+' ARCO projects): Dot Foods, Scooter’s Coffee and the Indiana Economic Development Corporation.</li></ul>'],
+['Priced in today’s dollars','<p>Each project’s cost per sf is escalated from its price date to '+TODAY+' with the BLS producer price index: new warehouse construction for cold storage and distribution, new industrial construction for food plants. Price date: the filed start (Texas), 12 months before the survey finish date (survey lists; July when only a year is given), or the announcement or groundbreaking month.</p>'],
+['How it matches','<p>Same building type first. Then closeness in size, process (food plants), place (same state, then same Census region) and type of work. The '+K+' closest count, nearer ones more. The price is their weighted median, so one odd project can’t swing it.</p>'],
+['How sure it is','<p>Every project is priced blind from the others. The band on each estimate is the 10th to 90th percentile of how far those blind tests landed for that building type.</p>'],
+['Left out on purpose','<ul><li>Automated buildings where robots are in the price, like Walmart’s Lyman, S.C. perishable center ('+lx('https://corporate.walmart.com/news/2021/10/19/walmart-selects-spartanburg-county-for-new-high-tech-grocery-distribution-center','Walmart')+') and Frito-Lay’s planned Osceola County, Fla. fulfillment center, which was later canceled ('+lx('https://www.wftv.com/news/local/frito-lay-cancels-180m-osceola-county-fulfillment-center/G6V5U7WNEBEDZCNXFHA7DBLABY/','WFTV')+').</li><li>The same project listed twice, like Big Y’s Springfield expansion (kept once).</li><li>Projects the two lists report differently, like ALDI in Loxley, Ala.</li><li>Renovations, projects outside the U.S., projects under 40,000 sf, and other building types.</li></ul>'],
+['How buildings are typed','<ul><li>Mostly dry buildings count as distribution centers: Dollar General’s Blair, Neb. center (about 650,000 sf dry and 150,000 sf fresh, per '+lx('https://newscenter.dollargeneral.com/news/dollar-general-announces-new-distribution-center-in-nebraska/d012cb60-706a-49a8-b56a-ab379e3fec10','Dollar General')+') and Kraft Heinz’s Lathrop, Calif. center (451,800 sf dry and 185,386 sf refrigerated, per '+lx('https://claycorp.com/project/kraft-heinz','Clayco')+').</li><li>A building that makes food is a food plant: In-N-Out’s Colorado Springs center includes a patty plant ('+lx('https://www.denvergazette.com/?p=102319','Denver Gazette')+').</li></ul>'],
+['Limits to know','<ul><li>Sources don’t say what each cost includes: equipment, site work or land.</li><li>No local labor or material cost factor yet.</li><li>Small sample: '+nType('dist')+' food and beverage distribution centers.</li></ul>'],
+['What ARCO’s files add','<p>Final cost by trade, actual durations, change orders, sub results and spec details like freezer share, clear height and docks. That turns this screening number into an estimate an ARCO estimator can stand behind.</p>']
+].map(x=>'<section><h4>'+x[0]+'</h4>'+x[1]+'</section>').join('');}
+// Share
+const summary=R=>{const I=R.I,b=R.b;return ['Price in a Day concept estimate (prototype on public data; not an ARCO estimate)',TN[I.t]+(I.t==='food'?' ('+PROC[I.u].toLowerCase()+')':'')+', '+fn(I.sf)+' sf, '+KW[I.k].toLowerCase()+', '+ST[I.s],'Concept budget ('+TODAY+' dollars): '+fm(R.tot)+' ($'+Math.round(R.m)+' per sf); 8-in-10 band '+fm(R.lo)+' to '+fm(R.hi),'Built from the '+K+' closest of '+nType(I.t)+' real public '+TP[I.t]+': '+R.M.map(x=>x.r.n+' ('+x.r.c+', '+x.r.s+')').join('; '),'Blind test for '+TL[I.t]+': '+pc(b.med)+' median miss; '+b.aace+' of '+b.n+' inside AACE’s Class 5 range (−30% to +50%)','An ARCO estimator signs off before any price goes to a client.'].join('\n');};
+$('#share').addEventListener('click',async()=>{if(!last)return;const txt=summary(last),ta=$('#shareTa');
+try{if(navigator.share){await navigator.share({title:'Price in a Day estimate',text:txt+(location.protocol==='https:'?'\n'+location.href.split('#')[0]:'')});$('#shareMsg').textContent='';return;}}catch(err){if(err&&err.name==='AbortError')return;}
+try{await navigator.clipboard.writeText(txt);ta.hidden=true;$('#shareMsg').textContent='Copied.';}catch(err){ta.hidden=false;ta.value=txt;ta.focus();ta.select();$('#shareMsg').textContent='Copying is blocked here. The summary is selected below.';}});
+// Navigation
+const SCR=['price','projects','proof','about'];
+const show=(s,keep)=>{if(!SCR.includes(s))s='price';SCR.forEach(x=>{$('#s-'+x).hidden=x!==s;});document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.s===s)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});if(!keep){window.scrollTo(0,0);const sc=$('#scroller');if(sc)sc.scrollTop=0;}if(s==='projects')renderProjects();};
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+// Splash: once per session
+const sp=$('#splash');let seen=false;
+try{seen=sessionStorage.getItem('piad-splash')==='1';}catch(e){}
+const closeSplash=()=>{try{sessionStorage.setItem('piad-splash','1');}catch(e){}sp.classList.add('out');setTimeout(()=>{sp.hidden=true;},reduce()?0:360);};
+if(!seen){sp.hidden=false;$('#spGo').focus();}
+$('#spGo').addEventListener('click',closeSplash);
+sp.addEventListener('keydown',e=>{if(e.key==='Escape')closeSplash();});
+try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#installCard').hidden=true;}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
+$('#fN').textContent=N+' real public projects, '+nArco+' built by ARCO';
+$('#fT').textContent='Blind-tested: cold storage inside AACE Class 5 in '+BT.cold.aace+' of '+BT.cold.n+' tests';
+try{if(window.top===window.self&&location.protocol==='https:'&&typeof qrcode==='function'){const q=qrcode(0,'M');q.addData(location.origin+location.pathname);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});$('#qrBox').hidden=false;}}catch(e){}
+update();
+show(location.hash.slice(1),true);
+}
+</script>
+</body>
+</html>
